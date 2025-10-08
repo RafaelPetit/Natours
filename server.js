@@ -1,10 +1,14 @@
 const mongoose = require('mongoose');
 const dotenv = require('dotenv');
-const app = require('./app');
+
+process.on('uncaughtException', (err) => {
+  console.log('UNCAUGHT EXCEPTION! 💥 Shutting down...');
+  console.log(err.name, err.message);
+  process.exit(1);
+});
 
 dotenv.config({ path: './.env' });
-
-console.log('NODE_ENV:', JSON.stringify(process.env.NODE_ENV));
+const app = require('./app');
 
 const DB = process.env.DATABASE.replace(
   '<db_password>',
@@ -19,11 +23,21 @@ mongoose
       deprecationErrors: true,
     },
     dbName: process.env.DATABASE_NAME,
+    family: 4,
   })
-  .then(() =>
-    console.log('DB conectado em:', mongoose.connection.db.databaseName),
-  )
-  .catch((err) => console.log('Erro conexão DB:', err));
+  .then(() => {
+    console.log(
+      `DB connection successful at: ${mongoose.connection.db.databaseName}`,
+    );
+  });
 
 const port = process.env.PORT || 3000;
-app.listen(port);
+const server = app.listen(port);
+
+process.on('unhandledRejection', (err) => {
+  console.log('UNHANDLED REJECTION! 💥 Shutting down...');
+  console.log(err.name, err.message);
+  server.close(() => {
+    process.exit(1);
+  });
+});
