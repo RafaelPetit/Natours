@@ -4,6 +4,8 @@ const app = require('./app');
 
 dotenv.config({ path: './.env' });
 
+console.log('NODE_ENV:', JSON.stringify(process.env.NODE_ENV));
+
 const DB = process.env.DATABASE.replace(
   '<db_password>',
   process.env.DATABASE_PASSWORD,
